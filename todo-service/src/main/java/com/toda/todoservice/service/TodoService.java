@@ -7,6 +7,7 @@ import com.toda.todoservice.entity.Item;
 import com.toda.todoservice.entity.ItemDetails;
 import com.toda.todoservice.entity.Priority;
 import com.toda.todoservice.entity.TaskStatus;
+import com.toda.todoservice.exception.ResourceNotFoundException;
 import com.toda.todoservice.repository.ItemRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -100,7 +101,7 @@ public class TodoService {
 
     private Item findOwnedItem(Long id, Long userId) {
         return itemRepository.findByIdAndUserId(id, userId)
-                .orElseThrow(() -> new IllegalArgumentException("Todo item not found with id: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Todo item not found with id: " + id));
     }
 
     private TodoResponse mapToResponse(Item item) {

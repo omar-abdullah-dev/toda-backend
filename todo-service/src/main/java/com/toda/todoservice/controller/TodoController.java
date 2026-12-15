@@ -4,6 +4,8 @@ import com.toda.todoservice.dto.request.CreateTodoRequest;
 import com.toda.todoservice.dto.request.UpdateTodoRequest;
 import com.toda.todoservice.dto.response.TodoResponse;
 import com.toda.todoservice.service.TodoService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -24,11 +26,13 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/v1/todos")
 @RequiredArgsConstructor
+@Tag(name = "Todos", description = "Operations for managing ToDo items")
 public class TodoController {
 
     private final TodoService todoService;
 
     @PostMapping
+    @Operation(summary = "Create a new ToDo item")
     public ResponseEntity<TodoResponse> createTodo(
             @RequestHeader(value = "X-User-Id", defaultValue = "1") Long userId,
             @Valid @RequestBody CreateTodoRequest request) {
@@ -37,6 +41,7 @@ public class TodoController {
     }
 
     @GetMapping
+    @Operation(summary = "List ToDo items with pagination and sorting")
     public ResponseEntity<Page<TodoResponse>> getTodos(
             @RequestHeader(value = "X-User-Id", defaultValue = "1") Long userId,
             @RequestParam(defaultValue = "0") int page,
@@ -47,6 +52,7 @@ public class TodoController {
     }
 
     @GetMapping("/{id}")
+    @Operation(summary = "Get a ToDo item by ID")
     public ResponseEntity<TodoResponse> getTodoById(
             @RequestHeader(value = "X-User-Id", defaultValue = "1") Long userId,
             @PathVariable Long id) {
@@ -54,6 +60,7 @@ public class TodoController {
     }
 
     @GetMapping("/search")
+    @Operation(summary = "Search ToDo items by title")
     public ResponseEntity<Page<TodoResponse>> searchTodos(
             @RequestHeader(value = "X-User-Id", defaultValue = "1") Long userId,
             @RequestParam String title,
@@ -63,6 +70,7 @@ public class TodoController {
     }
 
     @PutMapping("/{id}")
+    @Operation(summary = "Update an existing ToDo item")
     public ResponseEntity<TodoResponse> updateTodo(
             @RequestHeader(value = "X-User-Id", defaultValue = "1") Long userId,
             @PathVariable Long id,
@@ -71,6 +79,7 @@ public class TodoController {
     }
 
     @PatchMapping("/{id}/toggle")
+    @Operation(summary = "Toggle ToDo item status between PENDING and COMPLETED")
     public ResponseEntity<TodoResponse> toggleTodoStatus(
             @RequestHeader(value = "X-User-Id", defaultValue = "1") Long userId,
             @PathVariable Long id) {
@@ -78,6 +87,7 @@ public class TodoController {
     }
 
     @DeleteMapping("/{id}")
+    @Operation(summary = "Delete a ToDo item by ID")
     public ResponseEntity<Void> deleteTodo(
             @RequestHeader(value = "X-User-Id", defaultValue = "1") Long userId,
             @PathVariable Long id) {
