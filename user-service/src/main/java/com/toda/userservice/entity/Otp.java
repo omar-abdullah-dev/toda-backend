@@ -38,8 +38,7 @@ public class Otp {
     private LocalDateTime expirationTime;
 
     @Column(nullable = false)
-    @Builder.Default
-    private boolean used = false;
+    private boolean used;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;

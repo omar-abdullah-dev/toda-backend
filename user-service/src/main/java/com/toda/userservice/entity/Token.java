@@ -38,16 +38,13 @@ public class Token {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "token_type", nullable = false, length = 20)
-    @Builder.Default
-    private TokenType tokenType = TokenType.BEARER;
+    private TokenType tokenType;
 
     @Column(nullable = false)
-    @Builder.Default
-    private boolean revoked = false;
+    private boolean revoked;
 
     @Column(nullable = false)
-    @Builder.Default
-    private boolean expired = false;
+    private boolean expired;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;

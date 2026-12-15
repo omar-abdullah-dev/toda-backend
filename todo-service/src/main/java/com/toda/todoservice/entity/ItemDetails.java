@@ -38,13 +38,11 @@ public class ItemDetails {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
-    @Builder.Default
-    private Priority priority = Priority.MEDIUM;
+    private Priority priority;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
-    @Builder.Default
-    private TaskStatus status = TaskStatus.PENDING;
+    private TaskStatus status;
 
     @PrePersist
     protected void onCreate() {
