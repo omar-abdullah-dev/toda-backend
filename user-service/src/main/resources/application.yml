@@ -36,6 +36,10 @@ app:
   otp:
     expiration-minutes: ${OTP_EXPIRATION_MINUTES:5}
 
+jwt:
+  secretKey: ${JWT_SECRET:404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970}
+  expirationTime: ${JWT_EXPIRATION_TIME:86400000}
+
 management:
   endpoints:
     web:
