@@ -1,0 +1,255 @@
+{
+  "info": {
+    "name": "ToDa Backend API",
+    "description": "Postman collection for user-service (8081) and todo-service (8082)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Auth (user-service)",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Omar\",\n  \"email\": \"{{userEmail}}\",\n  \"password\": \"password123\",\n  \"photoUrl\": \"https://example.com/avatar.png\"\n}"
+            },
+            "url": "{{baseUrlUser}}/api/v1/auth/register"
+          }
+        },
+        {
+          "name": "Activate Account",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "OTP", "value": "{{otpCode}}" }],
+            "url": "{{baseUrlUser}}/api/v1/auth/activate?email={{userEmail}}"
+          }
+        },
+        {
+          "name": "Regenerate OTP",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrlUser}}/api/v1/auth/regenerate-otp?email={{userEmail}}"
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const data = pm.response.json();",
+                  "    if (data.token) {",
+                  "        pm.environment.set('jwtToken', data.token);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{userEmail}}\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": "{{baseUrlUser}}/api/v1/auth/login"
+          }
+        },
+        {
+          "name": "Check Token",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwtToken}}" }],
+            "url": "{{baseUrlUser}}/api/v1/auth/checkToken"
+          }
+        },
+        {
+          "name": "Forget Password",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{userEmail}}\"\n}"
+            },
+            "url": "{{baseUrlUser}}/api/v1/auth/forgetPassword"
+          }
+        },
+        {
+          "name": "Change Password",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "OTP", "value": "{{otpCode}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{userEmail}}\",\n  \"newPassword\": \"newPassword123\",\n  \"confirmPassword\": \"newPassword123\"\n}"
+            },
+            "url": "{{baseUrlUser}}/api/v1/auth/changePassword"
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwtToken}}" }],
+            "url": "{{baseUrlUser}}/api/v1/auth/logout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Users (user-service)",
+      "item": [
+        {
+          "name": "Get Current User Profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwtToken}}" }],
+            "url": "{{baseUrlUser}}/api/v1/users/me"
+          }
+        },
+        {
+          "name": "Search User By Email",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwtToken}}" }],
+            "url": "{{baseUrlUser}}/api/v1/users/search?email={{userEmail}}"
+          }
+        },
+        {
+          "name": "Update Profile",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{jwtToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Omar Updated\",\n  \"photoUrl\": \"https://example.com/new-avatar.png\"\n}"
+            },
+            "url": "{{baseUrlUser}}/api/v1/users/update"
+          }
+        },
+        {
+          "name": "Delete Account",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{jwtToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"password\": \"password123\"\n}"
+            },
+            "url": "{{baseUrlUser}}/api/v1/users/delete"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Todos (todo-service)",
+      "item": [
+        {
+          "name": "Create Todo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const data = pm.response.json();",
+                  "    if (data.id) {",
+                  "        pm.environment.set('todoId', data.id);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{jwtToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Finish Graduation Project\",\n  \"description\": \"Complete backend services and docs\",\n  \"priority\": \"HIGH\"\n}"
+            },
+            "url": "{{baseUrlTodo}}/api/v1/todos"
+          }
+        },
+        {
+          "name": "List Todos (Paginated)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwtToken}}" }],
+            "url": "{{baseUrlTodo}}/api/v1/todos?page=0&size=10&sortBy=id&direction=desc"
+          }
+        },
+        {
+          "name": "Get Todo By ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwtToken}}" }],
+            "url": "{{baseUrlTodo}}/api/v1/todos/{{todoId}}"
+          }
+        },
+        {
+          "name": "Search Todos By Title",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwtToken}}" }],
+            "url": "{{baseUrlTodo}}/api/v1/todos/search?title=Graduation&page=0&size=10"
+          }
+        },
+        {
+          "name": "Update Todo",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{jwtToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Finish Graduation Project\",\n  \"description\": \"Updated description\",\n  \"priority\": \"MEDIUM\",\n  \"status\": \"PENDING\"\n}"
+            },
+            "url": "{{baseUrlTodo}}/api/v1/todos/{{todoId}}"
+          }
+        },
+        {
+          "name": "Toggle Todo Status",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwtToken}}" }],
+            "url": "{{baseUrlTodo}}/api/v1/todos/{{todoId}}/toggle"
+          }
+        },
+        {
+          "name": "Delete Todo",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwtToken}}" }],
+            "url": "{{baseUrlTodo}}/api/v1/todos/{{todoId}}"
+          }
+        }
+      ]
+    }
+  ]
+}
