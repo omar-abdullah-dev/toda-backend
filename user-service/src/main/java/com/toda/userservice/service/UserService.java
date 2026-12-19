@@ -4,8 +4,10 @@ import com.toda.userservice.dto.request.UpdateProfileRequest;
 import com.toda.userservice.dto.response.UserProfileResponse;
 import com.toda.userservice.entity.User;
 import com.toda.userservice.exception.ResourceNotFoundException;
+import com.toda.userservice.exception.UnauthorizedActionException;
 import com.toda.userservice.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -14,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class UserService {
 
     private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
     @Transactional(readOnly = true)
     public UserProfileResponse getUserByEmail(String email) {
@@ -37,8 +40,11 @@ public class UserService {
     }
 
     @Transactional
-    public void deleteAccount(String email) {
+    public void deleteAccount(String email, String rawPassword) {
         User user = findUserEntityByEmail(email);
+        if (!passwordEncoder.matches(rawPassword, user.getPassword())) {
+            throw new UnauthorizedActionException("Invalid password");
+        }
         userRepository.delete(user);
     }
 
